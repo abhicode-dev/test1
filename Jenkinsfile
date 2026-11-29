@@ -20,13 +20,22 @@ pipeline {
             }
         }
 
-        stage('Run GenAI Tests') {
-            steps {
-                dir('backend') {
-                    bat '.venv\\Scripts\\python.exe -m pytest tests/ -v'
-                }
+
+stage('Run GenAI Tests') {
+    steps {
+        withCredentials([
+            string(
+                credentialsId: 'anthropic-api-key',
+                variable: 'ANTHROPIC_API_KEY'
+            )
+        ]) {
+            dir('backend') {
+                bat '.venv\\Scripts\\python.exe -m pytest tests/ -v'
             }
         }
+    }
+}
+
     }
 
     post {
