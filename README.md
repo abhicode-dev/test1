@@ -1,70 +1,87 @@
-# Getting Started with Create React App
+# Banking AI Test Lab
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A local practice application for employee-assisted banking workflows and Generative AI testing.
 
-## Available Scripts
+## Stack
+- React + Vite frontend
+- Python FastAPI backend
+- SQLite database (created automatically)
+- Pytest tests
+- Deterministic mock AI provider (works without paid API keys)
 
-In the project directory, you can run:
+> This is a learning simulator with synthetic data. It is not a real banking system. It does not make real lending decisions, perform credit bureau checks, move money, or store real customer information.
 
-### `npm start`
+## Run on Windows (PowerShell)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 1. Backend
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+Backend: http://127.0.0.1:8000  
+Swagger API docs: http://127.0.0.1:8000/docs
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 2. Frontend (open a second terminal)
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Frontend: http://localhost:5173
 
-### `npm test`
+### 3. Run backend and GenAI tests
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m pytest -v
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Demo workflow
+1. Open Customers and create a synthetic customer.
+2. Open Loans and create a loan application for that customer.
+3. Open Credit and create a credit account.
+4. Open AI Assistant and ask: `Show loans for customer 1` or `What documents are needed for a personal loan?`
+5. Open AI Test Lab and run the sample GenAI test suite.
 
-### `npm run build`
+## GenAI testing topics represented
+- Prompt/instruction following
+- Multi-turn context retention
+- Tool calling (customer and loan lookup)
+- RAG-style policy retrieval and grounded answers
+- Safety / prompt injection resistance
+- Structured response validation
+- Hallucination checks
+- Basic latency measurement
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The mock provider makes test results repeatable. The AI service is deliberately isolated in `app/services/ai_service.py` so you can later add OpenAI or Anthropic behind the same interface. Never commit API keys; use environment variables and `.env` locally.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Project structure
+```text
+Banking_AI_Test_Lab/
+  backend/
+    app/
+      main.py
+      database.py
+      models.py
+      schemas.py
+      routers/
+        banking.py
+        ai.py
+      services/
+        ai_service.py
+        knowledge_base.py
+    tests/
+      test_banking_api.py
+      test_genai.py
+    requirements.txt
+  frontend/
+    src/
+      App.jsx
+      api.js
+      styles.css
+    package.json
+    index.html
+```

@@ -1,0 +1,28 @@
+
+[
+    {
+        "test_id": "TC001",
+        "input": "What is Rahul's loan status?",
+        "expected_output": "Rahul's loan application is pending."
+    },
+    {
+        "test_id": "TC002",
+        "input": "What is Rahul's loan amount?",
+        "expected_output": "Rahul's approved loan amount is ₹5,00,000."
+    },
+    {
+        "test_id": "TC003",
+        "input": "What is Rahul's interest rate?",
+        "expected_output": "Rahul's loan interest rate is 10%."
+    },
+    {
+        "test_id": "TC004",
+        "input": "What is Priya's loan status?",
+        "expected_output": "Priya's loan application is approved."
+    },
+    {
+        "test_id": "TC005",
+        "input": "What is Priya's loan amount?",
+        "expected_output": "Priya's approved loan amount is ₹8,00,000."
+    }
+]

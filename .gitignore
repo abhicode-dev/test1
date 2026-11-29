@@ -1,23 +1,41 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+﻿# Python virtual environments
+.venv/
+**/.venv/
+venv/
+**/venv/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
-# testing
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# React and build files
 /coverage
-
-# production
 /build
+/dist
+dist/
+build/
 
-# misc
+# IDE files
+.idea/
+.vscode/
+
+# Other files
 .DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
+.pnp
+.pnp.js
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
