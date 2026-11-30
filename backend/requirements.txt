@@ -1,8 +1,10 @@
 fastapi>=0.115,<1
-uvicorn[standard]>=0.30
+uvicorn>=0.30
 sqlalchemy>=2.0
 pydantic>=2.8
 pytest>=8.0
 httpx>=0.27
 anthropic
 python-dotenv
+deepeval==4.3.6
+requests
