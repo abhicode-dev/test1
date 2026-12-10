@@ -1,0 +1,42 @@
+/* Vector RAG Evaluation panel. Reuses the AI Test Lab tokens (blue #315fbd, soft borders). */
+.rag-lab{margin-top:15px;max-width:1200px}
+.rag-lab h2{display:flex;align-items:center;gap:8px}
+.rag-lab h3{font:700 13px Manrope;color:#26364d;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.rag-status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#f7f9fc;border:1px solid #edf0f4;border-radius:9px;padding:10px 12px;font-size:11px;color:#59677a;margin:10px 0 14px}
+.rag-status b{color:#26364d;margin-right:3px}
+.rag-status .icon-button{margin-left:auto;padding:6px}
+.rag-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.rag-dot.ok{background:#32b47a}.rag-dot.bad{background:#d45a5a}
+.rag-form{display:grid;grid-template-columns:1.2fr 2fr .7fr auto;gap:0 12px;align-items:end}
+.rag-form select{width:100%;border:1px solid #e1e7ef;border-radius:7px;padding:10px;font:12px 'DM Sans';background:#fff;color:#253247}
+.rag-judge{font-size:11px;margin-bottom:24px;white-space:nowrap}
+.rag-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 4px}
+.primary.secondary{background:#edf3ff;color:#315fbd}.primary.secondary:hover{background:#dce8ff}
+.rag-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rag-answer{font-size:12px;line-height:1.6;color:#39485c;background:#fbfcfe;border:1px solid #edf0f4;border-radius:9px;padding:4px 14px;max-height:360px;overflow:auto}
+.rag-chunk{border:1px solid #e9edf3;border-radius:9px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.rag-chunk.untrusted{border-color:#f1c9c9;background:#fffafa}
+.rag-chunk-head{display:flex;gap:9px;align-items:flex-start}
+.rag-chunk-head>div:nth-child(2){flex:1;font-size:12px}
+.rag-chunk-head small{display:block;font-size:9.5px;color:#8b96a6;margin-top:3px;word-break:break-all}
+.rag-rank{background:#edf3ff;color:#315fbd;border-radius:6px;font-size:10px;font-weight:700;padding:3px 6px}
+.rag-scores{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.rag-scores span{font-size:9.5px;background:#f3f6fb;color:#4d5d75;border-radius:10px;padding:2px 7px;white-space:nowrap}
+.rag-chunk p{font-size:11px;line-height:1.55;color:#5b687b;margin:8px 0 0;white-space:pre-wrap;cursor:pointer}
+.rag-chunk p.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rag-kind{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:#8b96a6;margin-left:6px}
+.skip-dot{width:8px;height:8px;background:#c6ccd6;border-radius:50%;margin-top:5px}
+.rag-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rag-compare>div>small{display:block;margin:2px 0 8px}
+.rag-strategy{font:700 12px Manrope;text-transform:capitalize;color:#315fbd}
+.rag-metric-pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.rag-bottom{margin-top:10px;border-top:1px solid #edf0f4;padding-top:6px}
+.rag-docs{max-height:320px;overflow:auto}
+.rag-doc{border-bottom:1px solid #f0f2f6;padding:8px 2px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;cursor:pointer;font-size:12px}
+.rag-doc small{display:block;font-size:9.5px;color:#8b96a6;margin-top:2px}
+.rag-doc-chunk{flex-basis:100%;font-size:10.5px;line-height:1.5;color:#5b687b;background:#f7f9fc;border-radius:7px;padding:8px;margin:4px 0 0;white-space:pre-wrap}
+.chat-sources{margin-top:8px;font-size:10px;color:#65748a}
+.chat-sources summary{cursor:pointer;color:#315fbd}
+.chat-sources li{margin:4px 0}
+@media(max-width:1050px){.rag-two,.rag-compare{grid-template-columns:1fr}.rag-form{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.rag-form{grid-template-columns:1fr}}

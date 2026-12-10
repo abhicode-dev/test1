@@ -1,0 +1,14 @@
+# Qdrant config for Banking AI Test Lab (local development).
+# Listens on localhost only, so nothing outside this machine can reach the vector store.
+# storage_path / snapshots_path are overridden by start-qdrant.ps1 with a short folder under
+# %LOCALAPPDATA%\northstar-qdrant (Windows 260-character path limit).
+log_level: INFO
+storage:
+  storage_path: ./storage
+  snapshots_path: ./snapshots
+service:
+  host: 127.0.0.1
+  http_port: 6333
+  grpc_port: 6334
+  enable_cors: false
+telemetry_disabled: true

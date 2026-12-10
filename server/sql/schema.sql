@@ -1,0 +1,82 @@
+CREATE DATABASE IF NOT EXISTS banking_ai_test_lab CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE banking_ai_test_lab;
+
+CREATE TABLE IF NOT EXISTS customers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  phone VARCHAR(30) NOT NULL,
+  created_by VARCHAR(100) NOT NULL DEFAULT 'Demo Employee',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS loans (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  loan_type VARCHAR(80) NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  term_months INT NOT NULL,
+  purpose VARCHAR(255) DEFAULT '',
+  status ENUM('SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED') NOT NULL DEFAULT 'SUBMITTED',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_loans_customer FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+CREATE TABLE IF NOT EXISTS credit_accounts (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  credit_limit DECIMAL(14,2) NOT NULL,
+  available_credit DECIMAL(14,2) NOT NULL,
+  status ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_credit_customer FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+CREATE TABLE IF NOT EXISTS ai_test_runs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  module_id VARCHAR(80) NOT NULL,
+  module_name VARCHAR(120) NOT NULL,
+  total INT NOT NULL,
+  passed INT NOT NULL,
+  failed INT NOT NULL,
+  score DECIMAL(6,2) NOT NULL,
+  latency_ms DECIMAL(10,2) NOT NULL,
+  result_json JSON NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS chat_history (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  session_id VARCHAR(100) NOT NULL,
+  role ENUM('user','assistant') NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_chat_session (session_id, created_at)
+);
+
+-- Interest and Fees (treatment) tables. Safe to re-run on an existing database.
+CREATE TABLE IF NOT EXISTS treatment_accounts (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  account_type VARCHAR(60) NOT NULL,
+  monthly_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  interest_pause ENUM('YES','NO') NULL DEFAULT NULL,
+  change_account ENUM('YES','NO') NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_treatment_customer (customer_id),
+  CONSTRAINT fk_treatment_customer FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+CREATE TABLE IF NOT EXISTS treatment_cards (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  treatment_account_id BIGINT UNSIGNED NOT NULL,
+  card_label VARCHAR(60) NOT NULL,
+  monthly_payment DECIMAL(14,2) NOT NULL,
+  in_order ENUM('YES','NO') NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_cards_account FOREIGN KEY (treatment_account_id) REFERENCES treatment_accounts(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS treatment_actions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  treatment_account_id BIGINT UNSIGNED NOT NULL,
+  outcome ENUM('SAVED','CANCELLED') NOT NULL,
+  note VARCHAR(255) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_actions_account FOREIGN KEY (treatment_account_id) REFERENCES treatment_accounts(id) ON DELETE CASCADE
+);

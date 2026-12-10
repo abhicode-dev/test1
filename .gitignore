@@ -1,0 +1,18 @@
+**/node_modules/
+**/.env
+**/.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Qdrant binary, data and the local embedding model cache
+vector-db/qdrant/qdrant.exe
+vector-db/qdrant/storage/
+vector-db/qdrant/snapshots/
+server/.model-cache/
+
+# Editor and tool settings / caches
+.idea/
+.claude/settings.local.json
+.deepeval/
+*.bak

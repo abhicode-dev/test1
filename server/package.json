@@ -1,0 +1,35 @@
+{
+  "name": "banking-ai-test-lab-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "seed": "node src/seed.js",
+    "test:unit": "node --test test/treatment.test.js test/mcp/units.test.js",
+    "test:mcp": "node --test --test-concurrency=1 \"test/mcp/*.test.js\"",
+    "migrate:mcp": "node src/mcp/migrate.js",
+    "mcp:stdio": "node src/mcp/host/stdioServer.js",
+    "rag:index": "node src/rag/cli.js index",
+    "rag:reindex": "node src/rag/cli.js index --force",
+    "rag:status": "node src/rag/cli.js status",
+    "rag:search": "node src/rag/cli.js search",
+    "test:rag": "node --test --test-concurrency=1 \"test/rag/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@qdrant/js-client-rest": "^1.20.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.14.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

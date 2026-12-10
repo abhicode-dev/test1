@@ -1,0 +1,5 @@
+{
+  "pcaWithMonthlyFeeKeyNotes": "This account charges a monthly fee. Ask the customer whether they want to change to an account without a monthly fee.",
+  "creditCardKeyNotes": "Interest on this credit card can be paused while the customer is in pre-arrears. Confirm whether the card is in order.",
+  "bannerForAccountsOtherThanPCAOrCreditCard": "This loan is in pre-arrears. Review the customer budget before agreeing next steps."
+}
