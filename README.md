@@ -186,9 +186,21 @@ Banking_AI_Test_Lab/
     requirements.txt
 ```
 
-## Jenkins direction
+## Jenkins pipeline
 
-The banking application is now a Node.js + MySQL2 backend. A future Jenkins pipeline should install Node dependencies, run JavaScript checks, provision/connect to a test MySQL database, and execute the Python API tests against the running Express service. Keep all credentials in Jenkins Credentials, never in the Jenkinsfile.
+The root `Jenkinsfile` is a declarative pipeline for a Windows agent (label `windows`) with Node.js 20+, Python 3.11+ and `mysql.exe` on PATH. It does not need Docker.
+
+Stages: install (server, frontend and Python, in parallel) → server unit tests + frontend build → reset the test database (`schema.sql`, `npm run seed`, `npm run migrate:mcp`) → optional Qdrant → Node MCP/RAG suites → start the API, wait for `/api/health` → pytest. JUnit results from node:test and pytest are published. Server and Qdrant logs and `frontend/dist` are archived.
+
+Credentials live only in Jenkins Credentials. `server/.env` is not used in CI:
+
+| ID | Type | Used for |
+|----|------|----------|
+| `banking-mysql` | Username with password | Test MySQL user |
+| `banking-mcp-token` | Secret text | `MCP_HTTP_AUTH_TOKEN` |
+| `banking-anthropic-key` | Secret text | `ANTHROPIC_API_KEY` (only exercised when `RUN_LIVE_LLM` is ticked; any placeholder works otherwise) |
+
+Build parameters: `MYSQL_HOST`/`MYSQL_PORT`/`MYSQL_DATABASE`, `RESET_SCHEMA`, `START_QDRANT` (needs `vector-db/qdrant/qdrant.exe` on the agent; RAG tests skip without it), `RUN_LIVE_LLM`, `RUN_SLOW`.
 
 ---
 
