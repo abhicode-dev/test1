@@ -5,54 +5,14 @@ Run against a running ShopLab server:
     pytest -v                                   # default http://localhost:4001/api
     set SHOPLAB_API_URL=http://host:4001/api    # Windows, to point elsewhere
 
-Every test session starts with POST /api/test/reset, so the seed data is the same each run.
+Fixtures live in conftest.py: each test starts from the seed data (POST /api/test/reset).
 """
-import os
-
 import pytest
 import requests
 
-BASE_URL = os.environ.get("SHOPLAB_API_URL", "http://localhost:4001/api").rstrip("/")
-TIMEOUT = 10
-
-SHOPPER = {"username": "shopper", "password": "Shop123!"}
-ADMIN = {"username": "admin", "password": "Admin123!"}
-LOCKED = {"username": "locked", "password": "Locked123!"}
-
-IN_STOCK_ID = 1        # Aurora Wireless Headphones, price 129.99, stock 25
-OUT_OF_STOCK_ID = 4    # Echo Mini Speaker, stock 0
-MISSING_ID = 99999
-
-
-# ---------- fixtures ----------
-
-@pytest.fixture(scope="session", autouse=True)
-def reset_data():
-    """Fail fast if the server is down, then restore the seed data."""
-    try:
-        health = requests.get(f"{BASE_URL}/health", timeout=TIMEOUT)
-    except requests.ConnectionError:
-        pytest.exit(f"ShopLab API is not reachable at {BASE_URL}. Start the server first.", returncode=2)
-    assert health.status_code == 200
-    reset = requests.post(f"{BASE_URL}/test/reset", timeout=TIMEOUT)
-    assert reset.status_code == 200 and reset.json() == {"reset": True}
-
-
-def login(credentials):
-    return requests.post(f"{BASE_URL}/auth/login", json=credentials, timeout=TIMEOUT)
-
-
-@pytest.fixture
-def shopper_session():
-    """A requests session signed in as 'shopper' with an empty cart."""
-    response = login(SHOPPER)
-    assert response.status_code == 200, response.text
-    session = requests.Session()
-    session.headers["Authorization"] = f"Bearer {response.json()['token']}"
-    session.delete(f"{BASE_URL}/cart", timeout=TIMEOUT)
-    yield session
-    session.delete(f"{BASE_URL}/cart", timeout=TIMEOUT)
-    session.close()
+from shoplab import (
+    ADMIN, BASE_URL, IN_STOCK_ID, LOCKED, MISSING_ID, OUT_OF_STOCK_ID, SHOPPER, TIMEOUT, login,
+)
 
 
 # ---------- health ----------

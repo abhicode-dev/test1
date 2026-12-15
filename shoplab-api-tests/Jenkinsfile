@@ -1,6 +1,6 @@
 // Jenkins declarative pipeline: pytest API tests for the ShopLab practice store.
 //
-// Job setup: Pipeline script from SCM, repo abhicode-dev/test1, branch shoplab-api-pytest,
+// Job setup: Pipeline script from SCM, repo abhicode-dev/test1, branch shoplab-api-checkout-flow,
 // Script Path: shoplab-api-tests/Jenkinsfile
 //
 // Agent: a Windows node labelled 'windows' with Python 3.11+ on PATH (and Node.js 20+ if START_SHOPLAB is ticked).
