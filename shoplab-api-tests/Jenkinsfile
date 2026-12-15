@@ -1,0 +1,116 @@
+// Jenkins declarative pipeline: pytest API tests for the ShopLab practice store.
+//
+// Job setup: Pipeline script from SCM, repo abhicode-dev/test1, branch shoplab-api-pytest,
+// Script Path: shoplab-api-tests/Jenkinsfile
+//
+// Agent: a Windows node labelled 'windows' with Python 3.11+ on PATH (and Node.js 20+ if START_SHOPLAB is ticked).
+//
+// The tests need a running ShopLab API. Either
+//   - leave START_SHOPLAB unticked and point SHOPLAB_API_URL at a server that is already running, or
+//   - tick START_SHOPLAB and set SHOPLAB_SERVER_DIR to ShopLab's server folder on the agent;
+//     the pipeline starts it before the tests and stops it afterwards.
+
+pipeline {
+    agent { label 'windows' }
+
+    options {
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()   // tests reset the shared in-memory data
+    }
+
+    parameters {
+        string(name: 'SHOPLAB_API_URL', defaultValue: 'http://localhost:4001/api', description: 'Base URL of the ShopLab API')
+        booleanParam(name: 'START_SHOPLAB', defaultValue: false, description: 'Start the ShopLab server on this agent before testing')
+        string(name: 'SHOPLAB_SERVER_DIR', defaultValue: '', description: 'ShopLab server folder on the agent, e.g. C:\\ShopLab\\server (used only with START_SHOPLAB)')
+    }
+
+    environment {
+        SHOPLAB_API_URL = "${params.SHOPLAB_API_URL}"
+        AI_MODE         = 'offline'   // a server started here never calls Claude
+        PYTHONUTF8      = '1'
+        // Let the background server outlive the step that started it; it is stopped in post.
+        JENKINS_NODE_COOKIE = 'dontKillMe'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                bat 'python --version'
+            }
+        }
+
+        stage('Python deps') {
+            steps {
+                dir('shoplab-api-tests') {
+                    bat '''
+                        python -m venv .venv
+                        .venv\\Scripts\\python -m pip install --upgrade pip
+                        .venv\\Scripts\\python -m pip install -r requirements.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Start ShopLab') {
+            when { expression { params.START_SHOPLAB } }
+            steps {
+                script {
+                    if (!params.SHOPLAB_SERVER_DIR?.trim()) {
+                        error 'START_SHOPLAB is ticked but SHOPLAB_SERVER_DIR is empty'
+                    }
+                }
+                dir(params.SHOPLAB_SERVER_DIR) {
+                    bat 'npm ci --no-audit --no-fund'
+                    bat "start \"shoplab-api\" /B cmd /c \"node src/server.js > \"%WORKSPACE%\\shoplab-server.log\" 2>&1\""
+                }
+            }
+        }
+
+        stage('Wait for API') {
+            steps {
+                powershell '''
+                    $url = "$env:SHOPLAB_API_URL/health"
+                    for ($i = 1; $i -le 30; $i++) {
+                        try {
+                            $r = Invoke-RestMethod -Uri $url -TimeoutSec 3
+                            if ($r.status -eq 'ok') { Write-Host "ShopLab API is up: $url"; exit 0 }
+                        } catch { }
+                        Start-Sleep -Seconds 2
+                    }
+                    Write-Error "ShopLab API did not answer at $url"
+                    exit 1
+                '''
+            }
+        }
+
+        stage('API tests') {
+            steps {
+                dir('shoplab-api-tests') {
+                    bat '.venv\\Scripts\\python -m pytest -v --junitxml=..\\reports\\shoplab-api-junit.xml'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit allowEmptyResults: true, testResults: 'reports/shoplab-api-junit.xml'
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'reports/**, shoplab-server.log'
+            script {
+                if (params.START_SHOPLAB) {
+                    // Stop only the node process serving the ShopLab port that this build started.
+                    powershell '''
+                        $port = ([Uri]$env:SHOPLAB_API_URL).Port
+                        Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+                            ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } |
+                            Where-Object { $_.ProcessName -eq 'node' } |
+                            Stop-Process -Force -ErrorAction SilentlyContinue
+                    '''
+                }
+            }
+        }
+    }
+}
